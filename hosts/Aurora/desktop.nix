@@ -49,7 +49,6 @@
     onlyoffice-desktopeditors
     openrgb
     planify
-    pomodoro-gtk
     proton-authenticator
     proton-pass
     proton-vpn
