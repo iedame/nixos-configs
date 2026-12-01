@@ -21,22 +21,8 @@
   # changes from NixOS/nixpkgs#596225: MyGUI and collada-dom allowed on
   # Darwin, OpenMW linked with QtSvg and installed as apps in Applications
   # with commands in bin.
-  #
-  # TEMPORARY (WA-9, docs/workarounds.md): AppCleaner's zip also holds a
-  # __MACOSX folder, which ends up beside the app in Applications;
-  # NixOS/nixpkgs#586894 leaves it out when unpacking, as this does.
   nixpkgs.overlays = [
     (final: prev: {
-      appcleaner = prev.appcleaner.overrideAttrs {
-        installPhase = ''
-          runHook preInstall
-
-          mkdir -p $out/Applications
-          unzip -d $out/Applications $src -x '__MACOSX/*'
-
-          runHook postInstall
-        '';
-      };
       bbedit = prev.bbedit.overrideAttrs (
         finalAttrs: old: {
           version = "16.1.1";
