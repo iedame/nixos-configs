@@ -81,6 +81,20 @@
         ENABLED = true;
         DEFAULT_ACTIONS_URL = "github";
       };
+      # Forgejo keeps reflogs and runs no git gc by default, so a mirror
+      # whose upstream rewrites a branch keeps every old version of it. A
+      # daily gc drops them a day after they're replaced (a force-pushed or
+      # deleted branch can be recovered for a day only). At a fixed time:
+      # the nightly backup restarts Forgejo, which would keep resetting an
+      # "@every 24h" timer
+      "cron.git_gc_repos" = {
+        ENABLED = true;
+        SCHEDULE = "@midnight";
+      };
+      "git.config" = {
+        "gc.reflogExpireUnreachable" = "1.day";
+        "gc.pruneExpire" = "1.day";
+      };
     };
     secrets.server.ROOT_URL = config.age.secrets."forgejo-root-url".path;
   };
