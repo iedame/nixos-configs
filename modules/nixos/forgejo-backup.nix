@@ -142,10 +142,14 @@ in
           fi
         done
 
-        # Every repository is intact, wikis included (owner/name.wiki.git)
+        # Every repository is intact, wikis included (owner/name.wiki.git).
+        # Every object and the links between them are checked, but not the
+        # commit-graph: an index git rebuilds from them, which in a pull
+        # mirror can briefly list a commit the upstream dropped (the test
+        # of 2026-12-06 failed on one)
         repositories=0
         while read -r repository; do
-          git -c safe.directory='*' -C "$repository" fsck --no-progress --no-dangling
+          git -c safe.directory='*' -c core.commitGraph=false -C "$repository" fsck --no-progress --no-dangling
           case "$repository" in
             *.wiki.git) ;;
             *) repositories=$((repositories + 1)) ;;
