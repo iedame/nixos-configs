@@ -44,7 +44,7 @@
     gnome-disk-utility
     gparted
     gsmartcontrol
-    jetbrains.idea
+    intellij-idea
     keepassxc
     onlyoffice-desktopeditors
     openrgb
