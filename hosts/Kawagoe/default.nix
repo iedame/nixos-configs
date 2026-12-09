@@ -16,11 +16,6 @@
 
   # TEMPORARY (WA-11, docs/workarounds.md): BBEdit 16.1.1, from
   # NixOS/nixpkgs#592814 until it reaches nixos-unstable.
-  #
-  # TEMPORARY (WA-12, docs/workarounds.md): OpenMW on macOS, with the
-  # changes from NixOS/nixpkgs#596225: MyGUI and collada-dom allowed on
-  # Darwin, OpenMW linked with QtSvg and installed as apps in Applications
-  # with commands in bin.
   nixpkgs.overlays = [
     (final: prev: {
       bbedit = prev.bbedit.overrideAttrs (
@@ -32,41 +27,6 @@
           };
         }
       );
-      collada-dom = prev.collada-dom.overrideAttrs (old: {
-        meta = old.meta // {
-          badPlatforms = [ ];
-        };
-      });
-      mygui = prev.mygui.overrideAttrs (old: {
-        meta = old.meta // {
-          badPlatforms = [ ];
-        };
-      });
-      openmw = prev.openmw.overrideAttrs (old: {
-        postPatch = old.postPatch + ''
-          # components/misc/scalableicon.cpp uses QtSvg
-          substituteInPlace components/CMakeLists.txt \
-            --replace-fail 'target_link_libraries(components_qt components Qt::Widgets Qt::Core)' \
-              'target_link_libraries(components_qt components Qt::Widgets Qt::Core Qt::Svg)'
-
-          # Qt only finds plugin CMake packages in qtbase's prefix
-          substituteInPlace CMakeLists.txt \
-            --replace-fail 'get_property(QT_QSVG_PLUGIN_PATH' \
-              'find_package(Qt6QSvgPlugin REQUIRED PATHS ${final.qt6Packages.qtsvg}/lib/cmake/Qt6Gui NO_DEFAULT_PATH)
-              find_package(Qt6QSvgIconPlugin REQUIRED PATHS ${final.qt6Packages.qtsvg}/lib/cmake/Qt6Gui NO_DEFAULT_PATH)
-              get_property(QT_QSVG_PLUGIN_PATH'
-        '';
-        nativeBuildInputs = old.nativeBuildInputs ++ [ final.makeWrapper ];
-        buildInputs = old.buildInputs ++ [ final.qt6Packages.qtsvg ];
-        postInstall = (old.postInstall or "") + ''
-          mkdir -p $out/Applications $out/bin
-          mv $out/OpenMW.app $out/OpenMW-CS.app $out/Applications/
-          for exe in $out/Applications/OpenMW.app/Contents/MacOS/*; do
-            makeWrapper "$exe" "$out/bin/$(basename "$exe")"
-          done
-          makeWrapper $out/Applications/OpenMW-CS.app/Contents/MacOS/OpenMW-CS $out/bin/openmw-cs
-        '';
-      });
     })
   ];
 
