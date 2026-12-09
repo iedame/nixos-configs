@@ -15,7 +15,6 @@ update: a fix that outlives its reason is easy to forget.
 | ID | What and where | Why | Remove when |
 |---|---|---|---|
 | WA-11 | Kawagoe has BBEdit 16.1.1 instead of nixpkgs' 16.1 (`hosts/Kawagoe/default.nix`, an overlay); since 2026-11-25 | The update, NixOS/nixpkgs#592814, is open and will take a while to reach nixos-unstable | The lock's nixpkgs has `bbedit` 16.1.1 or newer |
-| WA-12 | Kawagoe builds OpenMW with MyGUI and collada-dom allowed on Darwin, QtSvg linked, and the apps moved to Applications with commands in bin (`hosts/Kawagoe/default.nix`, an overlay); since 2026-12-01 | nixpkgs marks MyGUI and collada-dom as broken on Darwin and OpenMW doesn't build there; NixOS/nixpkgs#596225 fixes it, and is open | The lock's nixpkgs includes NixOS/nixpkgs#596225 |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2, mcp-nixos on mcp
 1.x, both with the lock update of 2026-10-29; WA-7, zapfast built with the
@@ -23,7 +22,8 @@ system's OpenSSL, with the lock update of 2026-11-13; WA-10, paperless-ngx
 with torch relaxed, with the lock update of 2026-11-18; WA-6, Beszel's tests
 skipped on Kawagoe, with the lock update of 2026-11-20; WA-8, BBEdit 16.1
 from an overlay, with the lock update of 2026-11-24; WA-9, AppCleaner
-without `__MACOSX`, with the lock update of 2026-12-04.
+without `__MACOSX`, with the lock update of 2026-12-04; WA-12, OpenMW
+built from an overlay, with the lock update of 2026-12-09.
 
 ## Pins
 
