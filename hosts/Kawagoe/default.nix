@@ -16,6 +16,10 @@
 
   # TEMPORARY (WA-11, docs/workarounds.md): BBEdit 16.1.1, from
   # NixOS/nixpkgs#592814 until it reaches nixos-unstable.
+  #
+  # TEMPORARY (WA-13, docs/workarounds.md): Secretive 4.1.0, from
+  # NixOS/nixpkgs#599666 until it reaches nixos-unstable, for its ECDSA
+  # P-384 keys in the Secure Enclave.
   nixpkgs.overlays = [
     (final: prev: {
       bbedit = prev.bbedit.overrideAttrs (
@@ -24,6 +28,16 @@
           src = prev.fetchurl {
             url = "https://s3.amazonaws.com/BBSW-download/BBEdit_${finalAttrs.version}.dmg";
             hash = "sha256-rdiS2Bkdo6sTRRKj4ZnJDYLwf0ZeyemCzS9R8iWiqKg=";
+          };
+        }
+      );
+      secretive = prev.secretive.overrideAttrs (
+        finalAttrs: old: {
+          version = "4.1.0";
+          src = prev.fetchzip {
+            url = "https://github.com/maxgoedjen/secretive/releases/download/v${finalAttrs.version}/Secretive.zip";
+            hash = "sha256-SSt0KKqCiyMJfBRaBTBfQKteoJiQoRus4B0u4AMoImk=";
+            stripRoot = false;
           };
         }
       );
