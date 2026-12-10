@@ -31,12 +31,26 @@ let
     darwin-build-box = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMHhlcn7fUpUuiOFeIhDqBzBNFsbNqq+NpzuGX3e6zv";
   };
 
-  # The public half of the key the builders know us by (1Password item
-  # "nix-community builders"). Given as the identity, it makes ssh ask the
-  # agent for that key only, not every key in 1Password.
-  communityBuildersKey = pkgs.writeText "nix-community-builders.pub" ''
-    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEIquXHtmTC81sELVG6TFhmDJ04Nt5hj1QZcANm46yvv
-  '';
+  # The key the builders know us by, and the agent that holds it. On a Mac
+  # it's in the Secure Enclave, through Secretive's agent: it can't be
+  # copied out, and it works while 1Password is locked. Elsewhere it's the
+  # 1Password item "nix-community builders". The public half, given as the
+  # identity, makes ssh ask the agent for that key only.
+  communityBuildersAgent =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
+    else
+      onePasswordAgent;
+  communityBuildersKey = pkgs.writeText "nix-community-builders.pub" (
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      ''
+        ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBOeq8OILbEHcBxwmq/p+NFgylq/cF02ygk12iqKHUHDFlz52x5uuJiUHRJAk+tDYZneirR1jcAP/Gmhg++IjCW42Z3wCrcTuo5f5JsswE9YYP72IQ1VorMXeH9ywYtrZSg==
+      ''
+    else
+      ''
+        ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEIquXHtmTC81sELVG6TFhmDJ04Nt5hj1QZcANm46yvv
+      ''
+  );
 
   # The hosts' own keys, under both the address and the name they can be
   # reached by, so ssh knows them without asking and refuses a host that
@@ -75,6 +89,7 @@ in
         // lib.mapAttrs (name: _: {
           HostName = "${name}.nix-community.org";
           User = "iedame";
+          IdentityAgent = communityBuildersAgent;
           IdentityFile = "${communityBuildersKey}";
           IdentitiesOnly = "yes";
         }) communityBuilders
