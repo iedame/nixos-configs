@@ -47,6 +47,7 @@
     openmw
     poppler-utils
     ripgrep
+    secretive
     syncthing-macos
     tailscale
     vim
