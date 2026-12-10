@@ -15,6 +15,7 @@ update: a fix that outlives its reason is easy to forget.
 | ID | What and where | Why | Remove when |
 |---|---|---|---|
 | WA-11 | Kawagoe has BBEdit 16.1.1 instead of nixpkgs' 16.1 (`hosts/Kawagoe/default.nix`, an overlay); since 2026-11-25 | The update, NixOS/nixpkgs#592814, is open and will take a while to reach nixos-unstable | The lock's nixpkgs has `bbedit` 16.1.1 or newer |
+| WA-13 | Kawagoe has Secretive 4.1.0 instead of nixpkgs' 4.0.0 (`hosts/Kawagoe/default.nix`, an overlay); since 2026-12-10 | 4.1.0 adds ECDSA P-384 keys in the Secure Enclave, wanted for the community builders' key; the update, NixOS/nixpkgs#599666, is merged but not yet in nixos-unstable | The lock's nixpkgs has `secretive` 4.1.0 or newer |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2, mcp-nixos on mcp
 1.x, both with the lock update of 2026-10-29; WA-7, zapfast built with the
