@@ -216,11 +216,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878155,
-        "narHash": "sha256-wcx07JlYp/OTEQJYNUvaPxc3UEi6908gwt7vXQ1EEfU=",
+        "lastModified": 1797162216,
+        "narHash": "sha256-bH38y+nsBXtiINNWCbTQBvq11LMqSIZE58S8KEZGNGU=",
         "owner": "nixkeeper",
         "repo": "nixkeeper",
-        "rev": "b847d8bacef746880209cbfe497068a7c718887f",
+        "rev": "22d9879ad3341ea6db4c25e5f53c430e6c669349",
         "type": "github"
       },
       "original": {
