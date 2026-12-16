@@ -5,9 +5,6 @@
   # key (present even with Remote Login off).
   age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
-  # Decrypted at activation to /run/agenix/test (root:wheel 0400)
-  age.secrets.test.file = "${inputs.secrets}/kawagoe/test.age";
-
   # Push URL of this Mac's monitor in Uptime Kuma (custom.heartbeat,
   # default.nix); read by a root launchd job
   age.secrets."heartbeat-url".file = "${inputs.secrets}/kawagoe/heartbeat-url.age";
