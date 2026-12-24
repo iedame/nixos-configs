@@ -30,6 +30,7 @@
     bbedit
     coreutils
     element-desktop
+    filezilla
     gh
     ghostscript
     git
