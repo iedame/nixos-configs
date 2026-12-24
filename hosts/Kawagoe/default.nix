@@ -14,6 +14,16 @@
     ./defaults.nix
   ];
 
+  # TEMPORARY (WA-14, docs/workarounds.md): impacto, with the two libraries it
+  # needs, built from pkgs/ until nixpkgs has them.
+  nixpkgs.overlays = [
+    (final: _prev: {
+      avcpp = final.callPackage ./pkgs/avcpp/package.nix { };
+      concurrentqueue = final.callPackage ./pkgs/concurrentqueue/package.nix { };
+      impacto = final.callPackage ./pkgs/impacto/package.nix { };
+    })
+  ];
+
   environment.systemPackages = with pkgs; [
     # keep-sorted start case=no
     appcleaner
@@ -25,6 +35,7 @@
     git
     hydra-check
     img2pdf
+    impacto
     ncdu
     nix-update
     nixpkgs-review

@@ -12,7 +12,11 @@ update: a fix that outlives its reason is easy to forget.
 
 ## Temporary fixes
 
-None at the moment. Removed: WA-1, the broadcom-sta install fix, and WA-2,
+| ID | What and where | Why | Remove when |
+|---|---|---|---|
+| WA-14 | Kawagoe builds impacto, avcpp and concurrentqueue from `hosts/Kawagoe/pkgs/` (`hosts/Kawagoe/default.nix`, an overlay); since 2026-12-24 | nixpkgs doesn't have them yet | The lock's nixpkgs has `impacto`: remove the overlay and `hosts/Kawagoe/pkgs/`, and keep `impacto` in the package list |
+
+Removed: WA-1, the broadcom-sta install fix, and WA-2,
 mcp-nixos on mcp 1.x, both with the lock update of 2026-10-29; WA-7,
 zapfast built with the system's OpenSSL, with the lock update of
 2026-11-13; WA-10, paperless-ngx with torch relaxed, with the lock update
