@@ -14,7 +14,6 @@ update: a fix that outlives its reason is easy to forget.
 
 | ID | What and where | Why | Remove when |
 |---|---|---|---|
-| WA-14 | Kawagoe builds impacto, avcpp and concurrentqueue from `hosts/Kawagoe/pkgs/` (`hosts/Kawagoe/default.nix`, an overlay); since 2026-12-24 | nixpkgs doesn't have them yet | The lock's nixpkgs has `impacto`: remove the overlay and `hosts/Kawagoe/pkgs/`, and keep `impacto` in the package list |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2,
 mcp-nixos on mcp 1.x, both with the lock update of 2026-10-29; WA-7,
@@ -25,7 +24,9 @@ update of 2026-11-20; WA-8, BBEdit 16.1 from an overlay, with the lock
 update of 2026-11-24; WA-9, AppCleaner without `__MACOSX`, with the lock
 update of 2026-12-04; WA-12, OpenMW built from an overlay, with the lock
 update of 2026-12-09; WA-11, BBEdit 16.1.1, and WA-13, Secretive 4.1.0,
-both from overlays, with the lock update of 2026-12-14.
+both from overlays, with the lock update of 2026-12-14; WA-14, impacto
+and its libraries built from an overlay, with the lock update of
+2026-12-25.
 
 ## Pins
 
