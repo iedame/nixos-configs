@@ -35,6 +35,14 @@
     polkitPolicyOwners = [ "haoji" ];
   };
 
+  # TEMPORARY (WA-15, docs/workarounds.md): the Python project is called
+  # proton-vpn-gtk-app, so nixpkgs' check of the package's name fails.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      proton-vpn = prev.proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; };
+    })
+  ];
+
   # Desktop applications
   environment.systemPackages = with pkgs; [
     # keep-sorted start case=no
