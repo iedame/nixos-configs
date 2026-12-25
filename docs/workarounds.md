@@ -14,6 +14,9 @@ update: a fix that outlives its reason is easy to forget.
 
 | ID | What and where | Why | Remove when |
 |---|---|---|---|
+| WA-15 | Aurora's proton-vpn is built without the check of its Python metadata (`hosts/Aurora/desktop.nix`, an overlay); since 2026-12-25 | nixpkgs now checks that a Python package's name matches its project's, which is proton-vpn-gtk-app | The lock's nixpkgs sets `dontCheckPythonMetadata` in proton-vpn (NixOS/nixpkgs#607213) |
+| WA-16 | mcp-nixos's fastmcp skips `test_storage_data_structure` (`modules/home-manager/claude-code.nix`); since 2026-12-25 | The test compares a client's data with a fixed list, and mcp added an `issuer` field | nixpkgs' `mcp-nixos` builds on Linux without it |
+| WA-17 | mcp-nixos's anthropic may use local networking in macOS's build sandbox, and skips `test_aiohttp_refused_connection_is_not_a_timeout` (`modules/home-manager/claude-code.nix`); since 2026-12-25 | Two of its tests listen on localhost, which the sandbox blocks, and that one expects a refused connection, which macOS lets time out | nixpkgs' `mcp-nixos` builds on macOS without it |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2,
 mcp-nixos on mcp 1.x, both with the lock update of 2026-10-29; WA-7,
