@@ -25,6 +25,7 @@
     ghostscript
     git
     hydra-check
+    iamb
     img2pdf
     impacto
     ncdu
