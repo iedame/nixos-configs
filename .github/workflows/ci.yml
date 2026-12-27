@@ -468,8 +468,9 @@ jobs:
           cat "$work/report.md" >> "diff-${HOST}.md"
           cat "$work/report.md" >> "$GITHUB_STEP_SUMMARY"
 
-          # The CACHE_PACKAGES entries this host doesn't use; the comment job
-          # reports the ones no host uses
+          # The CACHE_PACKAGES entries this host doesn't need: not in its system,
+          # or cache.nixos.org has them. The comment job reports the ones no host
+          # needs.
           sed 's#^/nix/store/[a-z0-9]*-##; s# .*##' "$work/paths" > "$work/names"
           printf '%s\n' "$CACHE_PACKAGES" | tr -s ' ' '\n' | while read -r entry; do
             grep -Eq "^(${entry})(-|\$)" "$work/names" || echo "$entry"
@@ -521,13 +522,13 @@ jobs:
             fi
             echo ""
             # Entries of the cache allowlist that every reporting host lists
-            # as unused
+            # as not needed
             set -- unused-*.txt
             if [ -e "$1" ]; then
               # shellcheck disable=SC2016
               unused=$(sort "$@" | uniq -c | awk -v hosts="$#" '$1 == hosts { printf " `%s`", $2 }')
               if [ -n "$unused" ]; then
-                echo "Entries in \`CACHE_PACKAGES\` that match nothing on any host:$unused"
+                echo "Entries in \`CACHE_PACKAGES\` that no host needs (not used, or cache.nixos.org has it):$unused"
                 echo ""
               fi
             fi
