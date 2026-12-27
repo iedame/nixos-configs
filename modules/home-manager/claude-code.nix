@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -7,23 +8,12 @@
 let
   cfg = config.custom.claude-code;
 
-  # TEMPORARY (WA-16 and WA-17, docs/workarounds.md): two of mcp-nixos's
-  # dependencies fail their tests. Only its own Python packages change.
-  mcp-nixos = pkgs.mcp-nixos.override {
-    python3Packages = pkgs.python3Packages.overrideScope (
-      _final: prev: {
-        # WA-16: expects the client data without mcp's new `issuer` field
-        fastmcp = prev.fastmcp.overridePythonAttrs (old: {
-          disabledTests = old.disabledTests ++ [ "test_storage_data_structure" ];
-        });
-        # WA-17: some tests listen on localhost, which macOS's sandbox blocks,
-        # and one expects a refused connection that macOS lets time out
-        anthropic = prev.anthropic.overridePythonAttrs (old: {
-          disabledTests = old.disabledTests ++ [ "test_aiohttp_refused_connection_is_not_a_timeout" ];
-          __darwinAllowLocalNetworking = true;
-        });
-      }
-    );
+  # mcp-nixos's own flake, built with our nixpkgs. It brings the FastMCP
+  # version it needs, for itself only.
+  # TEMPORARY (WA-18, docs/workarounds.md): some of its tests listen on
+  # localhost, which macOS's sandbox blocks.
+  mcp-nixos = (inputs.mcp-nixos.lib.mkMcpNixos { inherit pkgs; }).overridePythonAttrs {
+    __darwinAllowLocalNetworking = true;
   };
 in
 {
