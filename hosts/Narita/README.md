@@ -20,9 +20,10 @@ activates the result, which needs the cache's read token on the host (see
 
 That happens by itself after every merge (`custom.self-deploy`,
 `modules/nixos/self-deploy.nix`): CI's run on `master` publishes the store
-path of the new system, and a timer on the host looks for it every 15
-minutes. So a merged change is live about 20 minutes later, and a failed
-update shows up in the health reports below.
+path of the new system once the flake check has passed and every host's
+build has ended, and a timer on the host looks for it every 15 minutes. So
+a merged change is live within about half an hour, and a failed update
+shows up in the health reports below.
 
 ```bash
 ssh narita 'systemctl list-timers self-deploy.timer --no-pager; journalctl -u self-deploy -n 5 --no-pager -o cat'   # when it last looked
