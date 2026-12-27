@@ -33,6 +33,9 @@
     enable = true;
     # The whole system comes from this cache, built by CI (see below)
     ciCache.enable = true;
+    # And CI uploads all of it there, so nothing whose licence may forbid
+    # passing it on
+    allowUnfree = false;
   };
   custom.locale.enable = true;
   # And activates what CI publishes after each merge, by itself
