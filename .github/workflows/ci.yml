@@ -397,9 +397,13 @@ jobs:
 
           # Of their derivations, the real packages: generated files and
           # wrapper scripts have no pname or are marked as local-only builds.
+          # A path from our cache can name a derivation this runner doesn't
+          # have; a single one would make `nix derivation show` fail for all.
           # "derivation name pname"
           # shellcheck disable=SC2016
-          grep -o '[^ ]*\.drv$' "$work/table" | sort -u | xargs nix derivation show \
+          grep -o '[^ ]*\.drv$' "$work/table" | sort -u \
+            | while read -r drv; do if [ -e "$drv" ]; then echo "$drv"; fi; done \
+            | xargs -r nix derivation show \
             | jq -r '
               (.derivations // .) | to_entries[]
               | ((.value.structuredAttrs // {}) + (.value.env // {})) as $e
