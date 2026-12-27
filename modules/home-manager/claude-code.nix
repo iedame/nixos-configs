@@ -18,7 +18,7 @@ let
 in
 {
   options.custom.claude-code = {
-    enable = lib.mkEnableOption "Claude Code CLI with the nixos MCP server";
+    enable = lib.mkEnableOption "Claude Code CLI with the nixos and nixkeeper MCP servers";
   };
 
   config = lib.mkIf cfg.enable {
@@ -33,6 +33,13 @@ in
       mcpServers.nixos = {
         type = "stdio";
         command = lib.getExe mcp-nixos;
+      };
+
+      # nixpkgs packages on nixkeeper.com: versions against upstream, Hydra
+      # builds, update attempts, open PRs and issues, CVEs
+      mcpServers.nixkeeper = {
+        type = "stdio";
+        command = lib.getExe inputs.nixkeeper-mcp.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
     };
 

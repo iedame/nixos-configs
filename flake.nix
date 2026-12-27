@@ -48,6 +48,11 @@
     nixkeeper.inputs.nix-darwin.follows = "nix-darwin";
     nixkeeper.inputs.treefmt-nix.follows = "treefmt-nix";
 
+    # nixkeeper's MCP server for Claude (questions about nixpkgs packages)
+    nixkeeper-mcp.url = "github:nixkeeper/nixkeeper-mcp";
+    nixkeeper-mcp.inputs.nixpkgs.follows = "nixpkgs";
+    nixkeeper-mcp.inputs.treefmt-nix.follows = "treefmt-nix";
+
     # Rafael's own packages and modules (github.com/iedame/nur-packages,
     # also on NUR): the RuneScape module for Aurora
     nur-iedame.url = "github:iedame/nur-packages";
