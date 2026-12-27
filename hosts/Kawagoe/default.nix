@@ -45,10 +45,6 @@
 
   custom.fonts.enable = true;
 
-  # 1Password's command-line tool, for ghw (modules/home-manager/ghw.nix).
-  # The app itself is installed by hand.
-  programs._1password.enable = true;
-
   # Flakes, unfree, nixpkgs registry pin, weekly GC + store optimisation
   # (modules/darwin/nix-core.nix)
   custom.nix-core = {
