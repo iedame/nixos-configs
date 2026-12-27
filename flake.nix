@@ -172,7 +172,6 @@
             ./modules/home-manager/nix-index.nix
             ./modules/home-manager/git.nix
             ./modules/home-manager/ssh.nix
-            ./modules/home-manager/ghw.nix
             ./modules/home-manager/shell-tools.nix
             ./modules/home-manager/claude-code.nix
             ./modules/home-manager/atuin.nix

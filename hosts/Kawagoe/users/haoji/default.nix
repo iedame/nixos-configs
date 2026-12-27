@@ -32,7 +32,6 @@
   custom.shell-tools.enable = true;
   custom.claude-code.enable = true;
   custom.atuin.enable = true;
-  custom.ghw.enable = true;
   custom.git = {
     enable = true;
     signing.enable = true;
