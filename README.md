@@ -77,8 +77,9 @@ and `# keep-sorted end` comments. Add a package anywhere in such a list and
 that fails on anything unformatted or unsorted, and an `invariants` check
 ([checks/invariants.nix](checks/invariants.nix)) that fails when a host
 breaks a rule they all keep: SSH only over Tailscale, with keys and without
-root; no port open outside Tailscale; the firewall, Tailscale, the
-heartbeat and Beszel on. A host that may leave a rule is named there, with
+root; no port open outside Tailscale, on every interface or on a single
+one; the firewall, Tailscale, the heartbeat and Beszel on; no unfree
+packages on the servers. A host that may leave a rule is named there, with
 the reason. Flake inputs are updated twice a week (Tuesdays and Fridays) by
 a GitHub Actions PR.
 

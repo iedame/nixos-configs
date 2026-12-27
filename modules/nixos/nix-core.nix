@@ -44,6 +44,11 @@ in
       default = "ebce6e5a60de848f692507c157f09f80.r2.cloudflarestorage.com";
       description = "Host name of the S3 API of the R2 account the bucket is in.";
     };
+    allowUnfree = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether unfree packages may be installed.";
+    };
     permittedInsecurePackages = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -66,7 +71,7 @@ in
             ];
           };
         };
-        nixpkgs.config.allowUnfree = true;
+        nixpkgs.config.allowUnfree = cfg.allowUnfree;
       }
       {
         # Scheduled garbage collection via `nh clean all` rather than nix.gc:

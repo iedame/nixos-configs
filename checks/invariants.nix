@@ -21,6 +21,11 @@ let
   # LAN (hosts/Aurora/)
   lanPorts = [ "Aurora" ];
 
+  # Interfaces besides tailscale0 that may have ports of their own, and
+  # which: Podman's networks on the desktop, where the containers reach its
+  # DNS server (NixOS's Podman module opens it)
+  interfacePorts.Aurora."podman+" = [ 53 ];
+
   # May accept SSH on every interface (custom.ssh-server.openToInternet):
   # only while a host converted from Ubuntu hasn't joined the tailnet yet
   # (hosts/Narita/README.md). Add it here in the same change, and remove
@@ -50,6 +55,23 @@ let
           fw.allowedTCPPortRanges
           fw.allowedUDPPortRanges
         ]
+      ))
+      # The rule above only sees the ports open on every interface
+      (rule "no other interface has ports of its own" (
+        lib.all (
+          name:
+          let
+            i = fw.interfaces.${name};
+            allowed = interfacePorts.${host}.${name} or [ ];
+          in
+          i.allowedTCPPortRanges == [ ]
+          && i.allowedUDPPortRanges == [ ]
+          && lib.subtractLists allowed (i.allowedTCPPorts ++ i.allowedUDPPorts) == [ ]
+        ) (lib.attrNames (removeAttrs fw.interfaces [ "tailscale0" ]))
+      ))
+      # CI uploads such a host's whole system to the cache
+      (rule "a host CI deploys refuses unfree packages" (
+        !c.custom.self-deploy.enable || !(c.nixpkgs.config.allowUnfree or false)
       ))
       (rule "SSH is open on tailscale0 only" (
         !ssh.enable || (!ssh.openFirewall && (except sshToInternet || !lib.elem 22 fw.allowedTCPPorts))
