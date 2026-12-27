@@ -4,10 +4,10 @@ name: CI
 # flake-update PRs: does the flake still evaluate and stay formatted, do the
 # hosts still build, and which packages change.
 #
-# Runs again on master after a merge, which is what deploys Narita, Nikko
-# and Ginza: their systems are built and uploaded once more from the merged
-# tree, and then published for the hosts to pick up (the last step of the
-# build job).
+# Runs again on master after a merge, which is what deploys the servers
+# (Narita, Nikko, Ginza and Nara): their systems are built and uploaded once
+# more from the merged tree, and then published for the hosts to pick up (the
+# publish job).
 on:
   pull_request:
     branches: [master]
@@ -328,26 +328,24 @@ jobs:
           nix run --inputs-from . nixpkgs#rclone -- copy --no-traverse \
             --files-from "$work/files" "$work/store" "r2:${CACHE_BUCKET}"
 
-      # After a merge: tells a cache_all host which system to run, by
-      # writing the store path to deploy/<host> in the bucket. The host looks
-      # there every few minutes and activates what it finds
-      # (modules/nixos/self-deploy.nix). Comes after the upload, so the host
-      # never sees a system it can't download yet.
-      - name: Publish the system for the host to deploy
+      # After a merge: hands the system's store path to the publish job.
+      # Comes after the upload, so a host is never told to run a system it
+      # can't download yet.
+      - name: Note the system to publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.cache_all && vars.CACHE_BUCKET != ''
         env:
           HOST: ${{ matrix.host }}
-          CACHE_BUCKET: ${{ vars.CACHE_BUCKET }}
-          RCLONE_CONFIG_R2_TYPE: s3
-          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
-          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.CACHE_ENDPOINT }}
-          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.CACHE_ACCESS_KEY_ID }}
-          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.CACHE_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: true
-        run: |
-          readlink result | nix run --inputs-from . nixpkgs#rclone -- \
-            rcat "r2:${CACHE_BUCKET}/deploy/${HOST}"
-          echo "Published for ${HOST}: \`$(readlink result)\`" >> "$GITHUB_STEP_SUMMARY"
+        run: readlink result > "system-${HOST}"
+
+      - name: Upload the system's store path
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.cache_all && vars.CACHE_BUCKET != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: system-${{ matrix.host }}
+          path: system-${{ matrix.host }}
+          # Re-running all jobs uploads it again
+          overwrite: true
+          retention-days: 7
 
       - name: Package diff
         if: github.event_name == 'pull_request'
@@ -485,6 +483,76 @@ jobs:
             diff-${{ matrix.host }}.md
             unused-${{ matrix.host }}.txt
           retention-days: 7
+
+  # After a merge: tells each cache_all host which system to run, by writing
+  # its store path to deploy/<host> in the bucket. The host looks there every
+  # few minutes and activates what it finds (modules/nixos/self-deploy.nix).
+  #
+  # Only when the flake check passed. A host whose own build failed left no
+  # store path and stays at its current system; another host's failed build
+  # (needs waits for all of them) doesn't hold the rest back.
+  publish:
+    name: Publish the servers' systems
+    needs: [check, build]
+    if: >-
+      !cancelled() && needs.check.result == 'success'
+      && github.event_name == 'push' && github.ref == 'refs/heads/master'
+      && vars.CACHE_BUCKET != ''
+    runs-on: ubuntu-24.04
+    steps:
+      # Re-running an old run would otherwise put the hosts back on an older
+      # system
+      - name: Check that this is still master's newest commit
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          newest=$(gh api "repos/${REPO}/commits/master" --jq .sha)
+          if [ "$newest" = "$GITHUB_SHA" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::master has moved on to ${newest}; not publishing ${GITHUB_SHA}."
+          fi
+
+      - name: Checkout
+        if: steps.newest.outputs.publish
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the store paths
+        if: steps.newest.outputs.publish
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: system-*
+          path: systems
+          merge-multiple: true
+
+      # For rclone, which comes from the binary cache: nothing is built here
+      - name: Install Nix
+        if: steps.newest.outputs.publish
+        uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+
+      - name: Publish the systems for the hosts to deploy
+        if: steps.newest.outputs.publish
+        env:
+          CACHE_BUCKET: ${{ vars.CACHE_BUCKET }}
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.CACHE_ENDPOINT }}
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.CACHE_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.CACHE_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: true
+        run: |
+          for file in systems/system-*; do
+            if [ ! -e "$file" ]; then
+              echo "::warning::No server's system was built; nothing to publish."
+              break
+            fi
+            host="${file#systems/system-}"
+            nix run --inputs-from . nixpkgs#rclone -- \
+              rcat "r2:${CACHE_BUCKET}/deploy/${host}" < "$file"
+            echo "Published for ${host}: \`$(cat "$file")\`" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   # One comment on the pull request with every host's diff, updated in place
   # when the PR gets new commits.
