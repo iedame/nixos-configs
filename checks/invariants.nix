@@ -39,6 +39,7 @@ let
     let
       fw = c.networking.firewall;
       ssh = c.services.openssh;
+      nixpkgsConfig = c.nixpkgs.config;
       except = list: lib.elem host list;
       # SSH's own port is the SSH rule's business, below
       tcpPorts = if except sshToInternet then lib.remove 22 fw.allowedTCPPorts else fw.allowedTCPPorts;
@@ -69,9 +70,16 @@ let
           && lib.subtractLists allowed (i.allowedTCPPorts ++ i.allowedUDPPorts) == [ ]
         ) (lib.attrNames (removeAttrs fw.interfaces [ "tailscale0" ]))
       ))
-      # CI uploads such a host's whole system to the cache
+      # CI uploads such a host's whole system to the cache. The other
+      # settings let single packages or licences in while allowUnfree is off
       (rule "a host CI deploys refuses unfree packages" (
-        !c.custom.self-deploy.enable || !(c.nixpkgs.config.allowUnfree or false)
+        !c.custom.self-deploy.enable
+        || (
+          !(nixpkgsConfig.allowUnfree or false)
+          && nixpkgsConfig.allowUnfreePackages or [ ] == [ ]
+          && nixpkgsConfig.allowUnfreePredicate or null == null
+          && nixpkgsConfig.allowlistedLicenses or nixpkgsConfig.whitelistedLicenses or [ ] == [ ]
+        )
       ))
       (rule "SSH is open on tailscale0 only" (
         !ssh.enable || (!ssh.openFirewall && (except sshToInternet || !lib.elem 22 fw.allowedTCPPorts))
