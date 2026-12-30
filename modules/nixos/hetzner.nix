@@ -63,6 +63,11 @@
   networking.useNetworkd = true;
   networking.useDHCP = true;
 
+  # TEMPORARY (WA-20, docs/workarounds.md): updates leave networkd running,
+  # as after a restart it never finishes configuring the network. A new
+  # version or changed settings of it start at the next reboot.
+  systemd.services.systemd-networkd.restartIfChanged = false;
+
   # 4 GB of memory on a CAX11: compressed swap in RAM as a buffer
   zramSwap.enable = true;
 }
