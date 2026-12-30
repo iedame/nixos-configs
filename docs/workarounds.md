@@ -16,6 +16,7 @@ update: a fix that outlives its reason is easy to forget.
 |---|---|---|---|
 | WA-15 | Aurora's proton-vpn is built without the check of its Python metadata (`hosts/Aurora/desktop.nix`, an overlay); since 2026-12-25 | nixpkgs now checks that a Python package's name matches its project's, which is proton-vpn-gtk-app | The lock's nixpkgs sets `dontCheckPythonMetadata` in proton-vpn (NixOS/nixpkgs#607213) |
 | WA-18 | mcp-nixos may use local networking in macOS's build sandbox (`modules/home-manager/claude-code.nix`); since 2026-12-27 | Some of its tests listen on localhost, which the sandbox blocks | mcp-nixos's own flake builds on macOS without it |
+| WA-19 | Kawagoe builds RetroArch from `hosts/Kawagoe/pkgs/retroarch-bare/`, and its bsnes and mGBA cores with a one-line fix (`hosts/Kawagoe/retroarch.nix`); since 2026-12-30 | nixpkgs' RetroArch doesn't build on macOS, and those cores ask for a macOS version that is too old | The lock's nixpkgs has a `retroarch-bare` that isn't marked broken on macOS: remove the overlay, `hosts/Kawagoe/pkgs/` and the core fixes, and list the cores as Aurora does |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2,
 mcp-nixos on mcp 1.x, both with the lock update of 2026-10-29; WA-7,

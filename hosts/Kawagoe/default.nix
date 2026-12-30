@@ -12,6 +12,7 @@
     ./secrets.nix
     ./homebrew.nix
     ./defaults.nix
+    ./retroarch.nix
   ];
 
   environment.systemPackages = with pkgs; [
