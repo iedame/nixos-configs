@@ -18,6 +18,7 @@
   environment.systemPackages = with pkgs; [
     # keep-sorted start case=no
     appcleaner
+    atlauncher
     bbedit
     coreutils
     element-desktop
