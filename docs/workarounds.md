@@ -16,6 +16,7 @@ update: a fix that outlives its reason is easy to forget.
 |---|---|---|---|
 | WA-18 | mcp-nixos may use local networking in macOS's build sandbox (`modules/home-manager/claude-code.nix`); since 2026-12-27 | Some of its tests listen on localhost, which the sandbox blocks | mcp-nixos's own flake builds on macOS without it |
 | WA-19 | Kawagoe builds RetroArch from `hosts/Kawagoe/pkgs/retroarch-bare/`, and its bsnes and mGBA cores with a one-line fix (`hosts/Kawagoe/retroarch.nix`); since 2026-12-30 | nixpkgs' RetroArch doesn't build on macOS, and those cores ask for a macOS version that is too old | The lock's nixpkgs has a `retroarch-bare` that isn't marked broken on macOS: remove the overlay, `hosts/Kawagoe/pkgs/` and the core fixes, and list the cores as Aurora does |
+| WA-20 | Updates don't restart systemd-networkd on Nara (`modules/nixos/hetzner.nix`); since 2026-12-30 | After a restart, networkd sets a route that is already there and seems to wait for the kernel to announce it, which it doesn't do for an identical route. The network works, but its setup never finishes and `systemd-networkd-wait-online` fails | `sudo systemctl restart systemd-networkd` on Nara ends with `networkctl` showing the interface as configured (if it doesn't, reboot) |
 
 Removed: WA-1, the broadcom-sta install fix, and WA-2,
 mcp-nixos on mcp 1.x, both with the lock update of 2026-10-29; WA-7,
