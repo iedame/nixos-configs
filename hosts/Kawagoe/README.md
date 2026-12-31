@@ -15,8 +15,11 @@ package diff, then activation). The Mac's hostname is set to `Kawagoe`
 
 ## Host-specific pieces
 
-- **`gha <pr-number>`** (`users/haoji/zsh.nix`): triggers a nixpkgs-review run
-  for a nixpkgs PR on GitHub Actions (`iedame/nixpkgs-review-gha`).
+- **`review-gha <pr-number>`** (or `gha`) and **`npb-gha <pr-number>`**
+  (`users/haoji/zsh.nix`): test a nixpkgs PR on GitHub Actions. The first runs
+  nixpkgs-review (`iedame/nixpkgs-review-gha`), the second npb, which compares
+  the builds before and after the PR (`iedame/npb-gha`). Both comment on the
+  PR if they can; add `-f post-result=false` to prevent it.
 - **Health reports** (`custom.heartbeat`, `modules/darwin/heartbeat.nix`): a
   root launchd job tells an Uptime Kuma "push" monitor every minute that
   this Mac is up, and whether the background jobs it is told to watch
