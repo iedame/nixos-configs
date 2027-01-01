@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
@@ -35,6 +36,14 @@
   custom.git = {
     enable = true;
     signing.enable = true;
+  };
+
+  # The GitHub Copilot app, installed by hand, reads the same ~/.copilot as the
+  # CLI this module is for. Gives it Claude Code's MCP servers.
+  programs.github-copilot-cli = {
+    enable = true;
+    package = null;
+    mcpServers = config.programs.claude-code.mcpServers;
   };
 
   home.stateVersion = "26.05";
